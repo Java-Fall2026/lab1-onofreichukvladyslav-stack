@@ -1,11 +1,9 @@
 package ua.BeautySalon.repository;
 
 import org.slf4j.Logger;
-import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ua.BeautySalon.exception.DuplicateIdentityException;
 
-import java.io.ObjectStreamClass;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -14,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Comparator;
+import java.util.stream.Stream;
 
 public class GenericRepository<T> {
     private static final Logger log = LoggerFactory.getLogger(GenericRepository.class);
@@ -108,5 +108,24 @@ public class GenericRepository<T> {
         if (identity == null || identity.isBlank()) throw new IllegalArgumentException("Extracted identity must not be blank");
 
         return identity;
+    }
+
+    public List<T> findAllSorted(Comparator<T> comparator) {
+        Objects.requireNonNull(comparator, "Comparator must not be null");
+        return storage.values().stream().sorted(comparator).toList();
+    }
+
+    public List<T> findAllSortedByIdentity(SortOrder order) {
+        Objects.requireNonNull(order, "Sort order must not be null");
+        Comparator<Map.Entry<String, T>> keyComparator = order == SortOrder.DESC ? Map.Entry.<String, T>comparingByKey().reversed() : Map.Entry.comparingByKey();
+
+        List<T> result = storage.entrySet().stream().sorted(keyComparator).map(Map.Entry::getValue).toList();
+
+        log.info("Sorted repository '{}' by identity ({}) -> returned {} items", name, order, result.size());
+        return result;
+    }
+
+    public Stream<T> stream(){
+        return storage.values().stream();
     }
 }
