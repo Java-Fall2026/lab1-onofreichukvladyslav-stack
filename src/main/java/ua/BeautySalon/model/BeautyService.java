@@ -4,9 +4,17 @@ import ua.BeautySalon.util.BeautySalonUtils;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Comparator;
 
 
-public class BeautyService {
+public class BeautyService implements Comparable<BeautyService> {
+
+    private static final Comparator<BeautyService> NATURAL_ORDER = Comparator.comparing(BeautyService::getServiceCode)
+            .thenComparing(BeautyService::getName)
+            .thenComparing(BeautyService::getCategory)
+            .thenComparingInt(BeautyService::getDurationMinutes)
+            .thenComparingDouble(BeautyService::getPrice);
+
     private final LocalDateTime createdAt;
     private final String serviceCode;
     private final String name;
@@ -74,5 +82,11 @@ public class BeautyService {
                 ", price=" + BeautySalonUtils.formatMoney(price) +
                 ", createdAt=" + createdAt +
                 '}';
+    }
+
+    @Override
+    public int compareTo(BeautyService other) {
+        Objects.requireNonNull(other, "Service to compare must not be null");
+        return NATURAL_ORDER.compare(this, other);
     }
 }
