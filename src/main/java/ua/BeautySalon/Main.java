@@ -73,7 +73,12 @@ public class Main {
         System.out.println("Унікальні роки народження клієнтів: " + clientRepo.findDistinctBirthYears());
         System.out.println("Послуги в діапазоні цін 800..1300: " + serviceRepo.findByPriceRange(800, 1300));
         System.out.println("Послуги зі словом 'стрижка': " + serviceRepo.findByNameContaining("стрижка"));
-        System.out.println("Найдешевша послуга категорії (стрижка): " + serviceRepo.findFirstCheapestInCategory(ServiceCategory.HAIRCUT));
+        System.out.println("Найдешевша послуга категорії (стрижка): " + serviceRepo.findFirstCheapestInCategory(ServiceCategory.HAIRCUT)
+                .map(s -> s.getName() + " - " + s.getPrice() + " UAH").orElse("не знайдено"));
+        // Demonstrate sorting clients by name
+        System.out.println("Клієнти, відсортовані за іменем: ");
+        clientRepo.findAllSortedByName()
+                .forEach(c -> System.out.println(c.name() + " (" + c.phone() + ")"));
         System.out.println("Масажі до 60 хв: " + serviceRepo.findByCategoryAndMaxDuration(ServiceCategory.MASSAGE, 60));
         System.out.println("Топ-2 найдешевші послуги: " + serviceRepo.findTopCheapestServices(2));
         System.out.println("Унікальні категорії послуг: " + serviceRepo.findDistinctCategories());

@@ -22,7 +22,8 @@ public class BeautyServiceRepository extends GenericRepository<BeautyService> {
     }
 
     public List<BeautyService> findAllSortedByPriceAsc() {
-        Comparator<BeautyService> comparator = Comparator.comparingDouble(BeautyService::getPrice).thenComparing(BeautyService::getName, Comparator.nullsLast(String::compareToIgnoreCase));
+        Comparator<BeautyService> comparator = Comparator.comparingDouble(BeautyService::getPrice)
+                .thenComparing(BeautyService::getName, Comparator.nullsLast(String::compareToIgnoreCase));
 
         List<BeautyService> result = findAllSorted(comparator);
         log.info("Sorted '{}' by price (ASC) then name -> {} items", getName(), result.size());
@@ -30,7 +31,9 @@ public class BeautyServiceRepository extends GenericRepository<BeautyService> {
     }
 
     public List<BeautyService> findAllSortedByCategoryThenPriceDesc() {
-        Comparator<BeautyService> comparator = Comparator.comparing(BeautyService::getCategory, Comparator.nullsLast(Comparator.naturalOrder())).thenComparing(Comparator.comparingDouble(BeautyService::getPrice).reversed()).thenComparing(BeautyService::getName, Comparator.nullsLast(String::compareToIgnoreCase));
+        Comparator<BeautyService> comparator = Comparator.comparing(BeautyService::getCategory, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(Comparator.comparingDouble(BeautyService::getPrice).reversed())
+                .thenComparing(BeautyService::getName, Comparator.nullsLast(String::compareToIgnoreCase));
 
         List<BeautyService> result = findAllSorted(comparator);
         log.info("Sorted '{}' by category (ASC), price (DESC), name (ASC) -> {} items", getName(), result.size());
@@ -43,7 +46,10 @@ public class BeautyServiceRepository extends GenericRepository<BeautyService> {
             return List.of();
         }
         String normalized = query.trim().toLowerCase();
-        List<BeautyService> result = stream().filter(service -> service.getName().toLowerCase().contains(normalized)).sorted().toList();
+        List<BeautyService> result = stream()
+                .filter(service -> service.getName().toLowerCase().contains(normalized))
+                .sorted()
+                .toList();
 
         logSearchResult("name containing '" + query + "'", result.size());
         return result;
@@ -53,7 +59,10 @@ public class BeautyServiceRepository extends GenericRepository<BeautyService> {
         if (minPrice < 0 || maxPrice < minPrice) {
             throw new IllegalArgumentException("Invalid price range: [" + minPrice + ", " + maxPrice + "]");
         }
-        List<BeautyService> result = stream().filter(service -> service.getPrice() >= minPrice && service.getPrice() <= maxPrice).sorted(Comparator.comparingDouble(BeautyService::getPrice).thenComparing(BeautyService::getServiceCode)).toList();
+        List<BeautyService> result = stream()
+                .filter(service -> service.getPrice() >= minPrice && service.getPrice() <= maxPrice)
+                .sorted(Comparator.comparingDouble(BeautyService::getPrice).thenComparing(BeautyService::getServiceCode))
+                .toList();
 
         logSearchResult("price in [" + minPrice + " .. " + maxPrice + "]", result.size());
         return result;
@@ -65,7 +74,11 @@ public class BeautyServiceRepository extends GenericRepository<BeautyService> {
             throw new IllegalArgumentException("Max duration must be positive");
         }
 
-        List<BeautyService> result = stream().filter(service -> service.getCategory() == category && service.getDurationMinutes() <= maxDurationMinutes).sorted(Comparator.comparingInt(BeautyService::getDurationMinutes).thenComparing(BeautyService::getName)).toList();
+        List<BeautyService> result = stream()
+                .filter(service -> service.getCategory() == category && service.getDurationMinutes() <= maxDurationMinutes)
+                .sorted(Comparator.comparingInt(BeautyService::getDurationMinutes)
+                .thenComparing(BeautyService::getName))
+                .toList();
 
         logSearchResult("category=" + category + " AND duration<=" + maxDurationMinutes, result.size());
         return result;
@@ -74,7 +87,11 @@ public class BeautyServiceRepository extends GenericRepository<BeautyService> {
     public Optional<BeautyService> findFirstCheapestInCategory(ServiceCategory category) {
         Objects.requireNonNull(category, "Category must not be null");
 
-        Optional<BeautyService> result = stream().filter(service -> service.getCategory() == category).sorted(Comparator.comparingDouble(BeautyService::getPrice).thenComparing(BeautyService::getServiceCode)).findFirst();
+        Optional<BeautyService> result = stream()
+                .filter(service -> service.getCategory() == category)
+                .sorted(Comparator.comparingDouble(BeautyService::getPrice)
+                .thenComparing(BeautyService::getServiceCode))
+                .findFirst();
 
         logSearchResult("cheapest in category=" + category, result.isPresent() ? 1 : 0);
         return result;
@@ -84,14 +101,21 @@ public class BeautyServiceRepository extends GenericRepository<BeautyService> {
         if (limit <= 0) {
             throw new IllegalArgumentException("Limit must be positive");
         }
-        List<BeautyService> result = stream().sorted(Comparator.comparingDouble(BeautyService::getPrice).thenComparing(BeautyService::getServiceCode)).limit(limit).toList();
+        List<BeautyService> result = stream()
+                .sorted(Comparator.comparingDouble(BeautyService::getPrice)
+                .thenComparing(BeautyService::getServiceCode))
+                .limit(limit)
+                .toList();
 
         logSearchResult("top " + limit + " cheapest services", result.size());
         return result;
     }
 
     public List<ServiceCategory> findDistinctCategories() {
-        List<ServiceCategory> categories = stream().map(BeautyService::getCategory).distinct().sorted().toList();
+        List<ServiceCategory> categories = stream().map(BeautyService::getCategory)
+                .distinct()
+                .sorted()
+                .toList();
 
         logSearchResult("distinct categories", categories.size());
         return categories;
@@ -104,13 +128,16 @@ public class BeautyServiceRepository extends GenericRepository<BeautyService> {
     }
 
     public Map<ServiceCategory, Double> averagePriceByCategory() {
-        Map<ServiceCategory, Double> averages = stream().collect(Collectors.groupingBy(BeautyService::getCategory, Collectors.averagingDouble(BeautyService::getPrice)));
+        Map<ServiceCategory, Double> averages = stream()
+                .collect(Collectors.groupingBy(BeautyService::getCategory, Collectors.averagingDouble(BeautyService::getPrice)));
         log.info("Computed average price per category in '{}' -> {} groups", getName(), averages.size());
         return averages;
     }
 
     public double calculateTotalCatalogPrice() {
-        double total = stream().map(BeautyService::getPrice).reduce(0.0, Double::sum);
+        double total = stream()
+                .map(BeautyService::getPrice)
+                .reduce(0.0, Double::sum);
         log.info("Calculated total catalog price in '{}': {}", getName(), total);
         return total;
     }

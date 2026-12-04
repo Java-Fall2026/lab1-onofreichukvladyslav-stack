@@ -18,7 +18,8 @@ public class BeautyClientRepository extends GenericRepository<BeautyClient> {
     }
 
     public List<BeautyClient> findAllSortedByName() {
-        Comparator<BeautyClient> comparator = Comparator.comparing(BeautyClient::name, Comparator.nullsLast(String::compareToIgnoreCase)).thenComparing(BeautyClient::phone);
+        Comparator<BeautyClient> comparator = Comparator.comparing(BeautyClient::name, Comparator.nullsLast(String::compareToIgnoreCase))
+                .thenComparing(BeautyClient::phone);
 
         List<BeautyClient> result = findAllSorted(comparator);
         log.info("Sorted '{}' by name (ASC, case-insensitive) then phone -> {} items", getName(), result.size());
@@ -26,7 +27,8 @@ public class BeautyClientRepository extends GenericRepository<BeautyClient> {
     }
 
     public List<BeautyClient> findAllSortedByBirthDateDescThenName() {
-        Comparator<BeautyClient> comparator = Comparator.comparing(BeautyClient::birthDate, Comparator.nullsLast(Comparator.reverseOrder())).thenComparing(BeautyClient::name);
+        Comparator<BeautyClient> comparator = Comparator.comparing(BeautyClient::birthDate, Comparator.nullsLast(Comparator.reverseOrder()))
+                .thenComparing(BeautyClient::name);
 
         List<BeautyClient> result = findAllSorted(comparator);
         log.info("Sorted '{}' by birthDate (DESC) then name (ASC) -> {} items", getName(), result.size());
@@ -39,7 +41,11 @@ public class BeautyClientRepository extends GenericRepository<BeautyClient> {
             return List.of();
         }
         String normalized = query.trim().toLowerCase();
-        List<BeautyClient> result = stream().filter(client -> client.name().toLowerCase().contains(normalized)).sorted().toList();
+        List<BeautyClient> result = stream().filter(client -> client.name()
+                .toLowerCase()
+                .contains(normalized))
+                .sorted()
+                .toList();
 
         logSearchResult("name containing '" + query + "'", result.size());
         return result;
@@ -50,7 +56,10 @@ public class BeautyClientRepository extends GenericRepository<BeautyClient> {
         Objects.requireNonNull(to, "End date must not be null");
         if (from.isAfter(to)) throw new IllegalArgumentException("Start date must not be after end date");
 
-        List<BeautyClient> result = stream().filter(client -> !client.birthDate().isBefore(from) && !client.birthDate().isAfter(to)).sorted(Comparator.comparing(BeautyClient::birthDate).thenComparing(BeautyClient::name)).toList();
+        List<BeautyClient> result = stream()
+                .filter(client -> !client.birthDate().isBefore(from) && !client.birthDate().isAfter(to))
+                .sorted(Comparator.comparing(BeautyClient::birthDate)
+                .thenComparing(BeautyClient::name)).toList();
         logSearchResult("birthDate in [" + from + " .. " + to + "]", result.size());
         return result;
     }
@@ -62,7 +71,10 @@ public class BeautyClientRepository extends GenericRepository<BeautyClient> {
             return List.of();
         }
 
-        List<BeautyClient> result = stream().filter(client -> client.phone().startsWith(phonePrefix.trim()) && client.birthDate().isAfter(bornAfter)).sorted().toList();
+        List<BeautyClient> result = stream()
+                .filter(client -> client.phone().startsWith(phonePrefix.trim()) && client.birthDate().isAfter(bornAfter))
+                .sorted()
+                .toList();
 
         logSearchResult("phonePrefix='" + phonePrefix + "'AND bornAfter=" + bornAfter, result.size());
         return result;
@@ -74,7 +86,10 @@ public class BeautyClientRepository extends GenericRepository<BeautyClient> {
             return Optional.empty();
         }
         String normalized = query.trim().toLowerCase();
-        Optional<BeautyClient> result = stream().filter(client -> client.name().toLowerCase().contains(normalized)).sorted().findFirst();
+        Optional<BeautyClient> result = stream()
+                .filter(client -> client.name().toLowerCase().contains(normalized))
+                .sorted()
+                .findFirst();
 
         logSearchResult("first client with name containing '" + query + "'", result.isPresent() ? 1 : 0);
         return result;
